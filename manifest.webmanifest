@@ -1,0 +1,22 @@
+{
+  "name": "توقيع المستندات – Document Signing",
+  "short_name": "توقيع المستندات",
+  "description": "Send documents for e-signature and follow them – إرسال المستندات للتوقيع الإلكتروني ومتابعتها",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#14306b",
+  "theme_color": "#14306b",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "تغيير رابط التطبيق – Change app link", "short_name": "Change link", "url": "./?reset", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>توقيع المستندات – Document Signing</title>
+<meta name="description" content="توقيع المستندات إلكترونياً – Document e-signing">
+<meta name="theme-color" content="#14306b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="توقيع المستندات">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  :root { --pri:#1d4ed8; --pri-d:#14306b; --ink:#0f172a; --ink2:#475569; --mute:#94a3b8; --line:#e6e9f0; --bg:#f4f6fb; --bad:#dc2626; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:15px/1.6 Tahoma, 'Segoe UI', Arial, sans-serif; }
+  #frame { position:fixed; inset:0; width:100%; height:100%; border:0; display:none; background:#f4f6fb; }
+  .splash { position:fixed; inset:0; display:grid; place-items:center; background:linear-gradient(135deg, var(--pri-d), var(--pri)); color:#fff; z-index:5; transition:opacity .3s; }
+  .splash.out { opacity:0; pointer-events:none; }
+  .splash img { width:96px; height:96px; border-radius:24px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+  .splash p { text-align:center; margin:14px 0 0; font-weight:700; font-size:18px; }
+  .splash small { display:block; opacity:.8; font-weight:400; font-size:13px; }
+  .setup { display:none; min-height:100%; padding:calc(24px + env(safe-area-inset-top)) 16px 24px; }
+  .card { max-width:520px; margin:0 auto; background:#fff; border-radius:18px; box-shadow:0 6px 24px rgba(15,23,42,.08); padding:24px; }
+  .head { display:flex; gap:12px; align-items:center; margin-bottom:12px; }
+  .head img { width:52px; height:52px; border-radius:14px; }
+  h1 { margin:0; font-size:20px; }
+  h1 small { display:block; color:var(--mute); font-size:13px; font-weight:400; }
+  label { display:block; font-weight:700; margin:16px 0 6px; }
+  textarea { width:100%; min-height:96px; padding:12px; border:1.5px solid var(--line); border-radius:12px; font:14px/1.4 monospace; direction:ltr; resize:vertical; }
+  textarea:focus { outline:0; border-color:var(--pri); }
+  .btn { width:100%; margin-top:14px; padding:13px; border:0; border-radius:12px; background:var(--pri); color:#fff; font:700 16px Tahoma, Arial, sans-serif; cursor:pointer; }
+  .err { color:var(--bad); min-height:22px; margin-top:8px; font-size:14px; }
+  .hint { color:var(--ink2); font-size:14px; }
+  .hint ol { padding-inline-start:20px; margin:8px 0 0; }
+  .lang { float:inline-end; border:1px solid var(--line); background:#fff; border-radius:16px; padding:4px 12px; font:700 13px Tahoma, Arial, sans-serif; cursor:pointer; }
+  .credit { text-align:center; color:var(--mute); font-size:12px; margin-top:18px; }
+  .offline { position:fixed; inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px; background:#0f172a; color:#fff; border-radius:12px; padding:10px 14px; font-size:14px; display:none; z-index:9; text-align:center; }
+</style>
+</head>
+<body>
+<div class="splash" id="splash"><div><img src="icons/icon-192.png" alt=""><p>توقيع المستندات<small>Document Signing</small></p></div></div>
+
+<iframe id="frame" title="Document Signing" allow="clipboard-write; fullscreen"></iframe>
+
+<div class="setup" id="setup">
+  <div class="card">
+    <button class="lang" id="lang">English</button>
+    <div class="head"><img src="icons/icon-192.png" alt=""><h1 data-t="title"></h1></div>
+    <p class="hint" data-t="intro"></p>
+    <label for="link" data-t="label"></label>
+    <textarea id="link" spellcheck="false" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec?app=…"></textarea>
+    <div class="err" id="err"></div>
+    <button class="btn" id="save" data-t="save"></button>
+    <div class="hint" data-h="how"></div>
+  </div>
+  <div class="credit">تصميم وتطوير م. محمد عيسى · © 2026<br>Designed and developed by Eng. Mohamed Eisa</div>
+</div>
+<div class="offline" id="offline"></div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  var T = {
+    ar: { title: 'توقيع المستندات<small>Document Signing</small>', intro: 'أول مرة فقط: الصق رابط التطبيق الشخصي الذي وصلك بالبريد. يحفظه التطبيق على هذا الجهاز.',
+      label: 'رابط التطبيق الخاص بك', save: 'حفظ وفتح التطبيق', lang: 'English',
+      how: '<ol><li>افتح بريد «رابط تطبيق توقيع المستندات».</li><li>اضغط مطولاً على زر «فتح التطبيق» واختر «نسخ الرابط».</li><li>الصقه في المربع أعلاه.</li></ol>',
+      bad: 'هذا ليس رابط التطبيق. يجب أن يحتوي على script.google.com و app=', offline: 'لا يوجد اتصال بالإنترنت. سيعمل التطبيق عند عودة الاتصال.' },
+    en: { title: 'Document Signing<small>توقيع المستندات</small>', intro: 'First time only: paste the personal app link you received by email. The app keeps it on this device.',
+      label: 'Your app link', save: 'Save and open the app', lang: 'العربية',
+      how: '<ol><li>Open the email "Document Signing app link".</li><li>Long-press the "Open the app" button and choose "Copy link".</li><li>Paste it in the box above.</li></ol>',
+      bad: 'This is not an app link. It must contain script.google.com and app=', offline: 'No internet connection. The app will work when the connection is back.' }
+  };
+  var KEY = 'ds_app_link', LKEY = 'ds_lang';
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  var lang = store.get(LKEY) || (/^ar/i.test(navigator.language || '') ? 'ar' : 'en');
+  if (!T[lang]) lang = 'ar';
+  var $ = function (id) { return document.getElementById(id); };
+
+  function applyLang() {
+    document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    [].forEach.call(document.querySelectorAll('[data-t]'), function (x) { x.innerHTML = T[lang][x.getAttribute('data-t')]; });
+    [].forEach.call(document.querySelectorAll('[data-h]'), function (x) { x.innerHTML = T[lang][x.getAttribute('data-h')]; });
+    $('lang').textContent = T[lang].lang; $('offline').textContent = T[lang].offline;
+  }
+  $('lang').onclick = function () { lang = lang === 'ar' ? 'en' : 'ar'; store.set(LKEY, lang); applyLang(); };
+
+  // Accepts a full app link or just the key; returns a clean https link or ''.
+  function normalize(v) {
+    v = String(v || '').trim();
+    var m = v.match(/[?&#]app=([A-Za-z0-9]{32,})/) || v.match(/^([A-Za-z0-9]{32,})$/);
+    if (!m) return '';
+    var base = v.match(/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/);
+    base = base ? base[0] : (window.DS_CONFIG && DS_CONFIG.webAppUrl) || '';
+    return base ? base + '?app=' + m[1] : '';
+  }
+
+  function openApp(link) {
+    $('setup').style.display = 'none';
+    var f = $('frame'); f.style.display = 'block';
+    f.onload = function () { $('splash').classList.add('out'); };
+    f.src = link;
+    setTimeout(function () { $('splash').classList.add('out'); }, 8000);
+  }
+  function showSetup(msg) {
+    $('splash').classList.add('out'); $('frame').style.display = 'none'; $('setup').style.display = 'block';
+    $('err').textContent = msg || '';
+  }
+
+  $('save').onclick = function () {
+    var link = normalize($('link').value);
+    if (!link) { $('err').textContent = T[lang].bad; return; }
+    store.set(KEY, link); openApp(link);
+  };
+
+  // A link can also arrive in the address fragment (#app=KEY). The fragment is never sent to the web server.
+  function takeHash() {
+    var l = normalize(location.hash);
+    if (l) { store.set(KEY, l); history.replaceState(null, '', location.pathname + location.search); }
+    return l;
+  }
+  takeHash();
+  window.addEventListener('hashchange', function () { var l = takeHash(); if (l) openApp(l); });
+  if (/[?&]reset\b/.test(location.search)) { store.del(KEY); history.replaceState(null, '', location.pathname); }
+
+  applyLang();
+  var saved = store.get(KEY);
+  if (saved) openApp(saved); else showSetup();
+
+  function net() { $('offline').style.display = navigator.onLine ? 'none' : 'block'; }
+  window.addEventListener('online', function () { net(); if (store.get(KEY) && !$('frame').src) openApp(store.get(KEY)); });
+  window.addEventListener('offline', net); net();
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
