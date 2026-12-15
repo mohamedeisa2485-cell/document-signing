@@ -1,6 +1,6 @@
 // Keeps the app shell available so the app opens quickly and can be installed.
 // The signing tool itself always loads live from Google (it needs the internet).
-const CACHE = 'ds-shell-v2';
+const CACHE = 'ds-shell-v3';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

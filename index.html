@@ -124,7 +124,7 @@
     $('setup').style.display = 'none';
     var f = $('frame'); f.style.display = 'block';
     f.onload = function () { $('splash').classList.add('out'); };
-    f.src = link;
+    f.src = link + (link.indexOf('pwa=1') < 0 ? '&pwa=1' : '');
     setTimeout(function () { $('splash').classList.add('out'); }, 8000);
   }
   function showSetup(msg) {
