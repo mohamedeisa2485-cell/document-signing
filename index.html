@@ -39,6 +39,21 @@
   .lang { float:inline-end; border:1px solid var(--line); background:#fff; border-radius:16px; padding:4px 12px; font:700 13px Tahoma, Arial, sans-serif; cursor:pointer; }
   .credit { text-align:center; color:var(--mute); font-size:12px; margin-top:18px; }
   .offline { position:fixed; inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px; background:#0f172a; color:#fff; border-radius:12px; padding:10px 14px; font-size:14px; display:none; z-index:9; text-align:center; }
+  /* install button + help */
+  .inst { position:fixed; z-index:8; inset-inline-start:12px; bottom:calc(88px + env(safe-area-inset-bottom)); display:none; align-items:center; gap:6px;
+          background:#059669; color:#fff; border:0; border-radius:999px; padding:11px 16px 11px 14px; font:700 14.5px Tahoma, Arial, sans-serif;
+          box-shadow:0 8px 22px rgba(5,150,105,.35); cursor:pointer; }
+  .inst .x { margin-inline-start:4px; opacity:.8; font-weight:400; padding:0 4px; }
+  @media (min-width:721px) { .inst { bottom:20px; } }
+  .sheet { position:fixed; inset:0; z-index:20; background:rgba(15,23,42,.55); display:none; align-items:flex-end; justify-content:center; }
+  .sheet .box { background:#fff; width:100%; max-width:520px; border-radius:20px 20px 0 0; padding:22px 20px calc(22px + env(safe-area-inset-bottom)); max-height:90%; overflow:auto; }
+  @media (min-width:721px) { .sheet { align-items:center; } .sheet .box { border-radius:20px; } }
+  .sheet h2 { margin:0 0 10px; font-size:18px; }
+  .sheet ol { padding-inline-start:22px; margin:8px 0; line-height:1.9; }
+  .sheet .tip { background:#fff4e0; color:#92400e; border-radius:10px; padding:9px 12px; font-size:13.5px; margin-top:10px; }
+  .sheet .row2 { display:flex; gap:8px; margin-top:14px; }
+  .sheet .row2 button { flex:1; padding:12px; border-radius:12px; border:0; font:700 15px Tahoma, Arial, sans-serif; cursor:pointer; }
+  .b1 { background:var(--pri); color:#fff; } .b2 { background:#eef1f6; color:var(--ink); }
 </style>
 </head>
 <body>
@@ -60,6 +75,9 @@
   <div class="credit">تصميم وتطوير م. محمد عيسى · © 2026<br>Designed and developed by Eng. Mohamed Eisa</div>
 </div>
 <div class="offline" id="offline"></div>
+<button class="inst" id="inst"><span id="instTxt"></span><span class="x" id="instX" aria-label="close">✕</span></button>
+<div class="sheet" id="sheet"><div class="box"><h2 id="shT"></h2><div id="shB"></div>
+  <div class="row2"><button class="b1" id="shCopy"></button><button class="b2" id="shClose"></button></div></div></div>
 
 <script src="config.js"></script>
 <script>
@@ -133,6 +151,52 @@
   applyLang();
   var saved = store.get(KEY);
   if (saved) openApp(saved); else showSetup();
+
+  // ---------- install the app (all platforms)
+  var IT = {
+    ar: { btn: '⬇ تثبيت التطبيق', how: '⬇ كيف أثبّت التطبيق؟', title: 'تثبيت التطبيق على جهازك', copy: 'نسخ رابط التطبيق', copied: 'تم النسخ ✓', close: 'إغلاق',
+      ios: '<ol><li>افتح هذا الرابط في <b>سفاري</b> (وليس من داخل الإيميل أو واتساب).</li><li>اضغط زر <b>المشاركة</b> ⬆️ أسفل الشاشة.</li><li>اختر <b>إضافة إلى الشاشة الرئيسية</b> ثم <b>إضافة</b>.</li><li>افتح التطبيق من الشاشة الرئيسية، والصق رابطك الشخصي أول مرة فقط.</li></ol>',
+      inapp: '<ol><li>أنت تفتح الصفحة من داخل تطبيق آخر (الإيميل أو واتساب)، وهذا لا يسمح بالتثبيت.</li><li>اضغط <b>⋮</b> أعلى الشاشة واختر <b>فتح في Chrome</b>، أو انسخ الرابط بالزر أدناه والصقه في <b>كروم</b>.</li><li>في كروم: <b>⋮</b> ← <b>تثبيت التطبيق</b> (أو إضافة إلى الشاشة الرئيسية).</li></ol>',
+      android: '<ol><li>تأكد أن الصفحة مفتوحة في <b>كروم</b>.</li><li>اضغط <b>⋮</b> أعلى اليمين.</li><li>اختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>، ثم <b>تثبيت</b>.</li></ol><div class="tip">إذا فتحت الرابط من الإيميل وظهر بدون شريط كروم، اضغط ⋮ ثم «فتح في Chrome» أولاً.</div>',
+      desktop: '<ol><li>افتح الرابط في <b>Google Chrome</b> أو <b>Microsoft Edge</b>.</li><li>اضغط أيقونة التثبيت 🖥️⬇ في نهاية شريط العنوان، أو <b>⋮</b> ← <b>إرسال وحفظ ومشاركة</b> ← <b>تثبيت الصفحة كتطبيق</b>.</li><li>اضغط <b>تثبيت</b>. سيظهر على سطح المكتب وفي قائمة ابدأ.</li></ol><div class="tip">متصفح Firefox وSafari على اللابتوب لا يدعمان التثبيت. استخدم كروم أو إيدج.</div>' },
+    en: { btn: '⬇ Install app', how: '⬇ How to install', title: 'Install the app on your device', copy: 'Copy app link', copied: 'Copied ✓', close: 'Close',
+      ios: '<ol><li>Open this link in <b>Safari</b> (not inside the email or WhatsApp).</li><li>Tap <b>Share</b> ⬆️.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open the app from the Home Screen and paste your personal link the first time only.</li></ol>',
+      inapp: '<ol><li>This page is open inside another app (email or WhatsApp), which cannot install apps.</li><li>Tap <b>⋮</b> and choose <b>Open in Chrome</b>, or copy the link below and paste it in <b>Chrome</b>.</li><li>In Chrome: <b>⋮</b> > <b>Install app</b> (or Add to Home screen).</li></ol>',
+      android: '<ol><li>Make sure the page is open in <b>Chrome</b>.</li><li>Tap <b>⋮</b> at the top right.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>, then <b>Install</b>.</li></ol><div class="tip">If you opened the link from the email and there is no Chrome address bar, tap ⋮ > "Open in Chrome" first.</div>',
+      desktop: '<ol><li>Open the link in <b>Google Chrome</b> or <b>Microsoft Edge</b>.</li><li>Click the install icon at the end of the address bar, or <b>⋮</b> > <b>Cast, save and share</b> > <b>Install page as app</b>.</li><li>Click <b>Install</b>. It appears on the desktop and in the Start menu.</li></ol><div class="tip">Firefox and Safari on laptops cannot install apps. Use Chrome or Edge.</div>' }
+  };
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+  var inApp = /; wv\)|FBAN|FBAV|Instagram|WhatsApp|GSA\/|Line\/|Telegram|OutlookMobile|Gmail/i.test(ua);
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var deferred = null, DKEY = 'ds_inst_hide';
+  function hidden() { var t = +store.get(DKEY) || 0; return Date.now() - t < 3 * 864e5; }
+  function showInst() {
+    if (standalone || hidden()) return;
+    $('instTxt').textContent = IT[lang][deferred ? 'btn' : 'how']; $('inst').style.display = 'flex';
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; showInst(); });
+  window.addEventListener('appinstalled', function () { deferred = null; $('inst').style.display = 'none'; store.set(DKEY, String(Date.now() + 3650 * 864e5)); });
+  setTimeout(showInst, 2500); // no native prompt (iPhone, in-app browser, Firefox…): offer the steps instead
+  $('instX').onclick = function (e) { e.stopPropagation(); $('inst').style.display = 'none'; store.set(DKEY, String(Date.now())); };
+  $('inst').onclick = function () {
+    if (deferred) { deferred.prompt(); deferred.userChoice.then(function (c) { if (c.outcome === 'accepted') $('inst').style.display = 'none'; deferred = null; }); return; }
+    var L = IT[lang];
+    $('shT').textContent = L.title;
+    $('shB').innerHTML = isIOS ? L.ios : inApp ? L.inapp : isAndroid ? L.android : L.desktop;
+    $('shCopy').textContent = L.copy; $('shClose').textContent = L.close; $('sheet').style.display = 'flex';
+  };
+  $('shClose').onclick = function () { $('sheet').style.display = 'none'; };
+  $('sheet').onclick = function (e) { if (e.target === $('sheet')) $('sheet').style.display = 'none'; };
+  $('shCopy').onclick = function () {
+    // the install address with this person's link in the fragment, so the new browser opens it ready to use
+    var m = String(store.get(KEY) || '').match(/app=([A-Za-z0-9]+)/);
+    var u = location.origin + location.pathname + (m ? '#app=' + m[1] : '');
+    var done = function () { $('shCopy').textContent = IT[lang].copied; };
+    if (navigator.clipboard) navigator.clipboard.writeText(u).then(done, function () { prompt('', u); }); else prompt('', u);
+  };
+  var oldApply = applyLang; applyLang = function () { oldApply(); if ($('inst').style.display === 'flex') $('instTxt').textContent = IT[lang][deferred ? 'btn' : 'how']; };
 
   function net() { $('offline').style.display = navigator.onLine ? 'none' : 'block'; }
   window.addEventListener('online', function () { net(); if (store.get(KEY) && !$('frame').src) openApp(store.get(KEY)); });
